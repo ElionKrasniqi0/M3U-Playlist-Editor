@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M3U Studio</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="titlebar">
+        <div class="titlebar-brand">
+          <img src="assets/logo.svg" alt="" class="titlebar-logo" />
+          <span>M3U Studio</span>
+        </div>
+        <div class="titlebar-meta" id="titlebar-meta">Offline playlist editor</div>
+      </header>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn btn-primary" id="btn-import" type="button">Import M3U</button>
+          <button class="btn" id="btn-import-url" type="button">Import from URL</button>
+          <button class="btn" id="btn-refresh-url" type="button" disabled>Refresh Playlist from URL</button>
+          <button class="btn" id="btn-search-focus" type="button">Search</button>
+          <button class="btn" id="btn-undo" type="button" disabled>Undo</button>
+          <button class="btn" id="btn-redo" type="button" disabled>Redo</button>
+          <button class="btn" id="btn-save" type="button" disabled>Save Changes</button>
+          <button class="btn btn-accent" id="btn-export" type="button" disabled>Export M3U</button>
+          <button class="btn btn-accent" id="btn-export-m3u8" type="button" disabled>Export M3U8</button>
+          <button class="btn btn-danger" id="btn-clear-playlist" type="button" disabled>Clear Playlist</button>
+          <button class="btn" id="btn-versions" type="button">Version History</button>
+          <button class="btn" id="btn-settings" type="button">Settings</button>
+        </div>
+        <div class="toolbar-right" id="playlist-stats">
+          <span class="stat-chip" id="stat-file">No playlist loaded</span>
+          <span class="stat-chip" id="stat-channels">0 channels</span>
+          <span class="stat-chip" id="stat-categories">0 categories</span>
+          <span class="dirty-indicator hidden" id="dirty-indicator">Unsaved changes</span>
+          <span class="save-status" id="save-status">All changes saved</span>
+          <span class="stat-chip" id="refresh-status">No URL refresh yet</span>
+        </div>
+      </div>
+
+      <section class="link-bar" aria-label="Local playlist link">
+        <div class="link-bar-copy">
+          <strong>Local playlist link</strong>
+          <span id="server-status" class="server-status">Server stopped</span>
+          <code id="server-url">No local URL</code>
+          <span id="server-diagnostics" class="server-diagnostics">LAN access is off. The TV cannot use a localhost URL.</span>
+        </div>
+        <div class="link-bar-actions">
+          <button class="btn btn-primary" id="btn-create-link" type="button" disabled>Create Local Playlist Link</button>
+          <button class="btn" id="btn-start-server" type="button">Start Server</button>
+          <button class="btn" id="btn-stop-server" type="button" disabled>Stop Server</button>
+          <button class="btn" id="btn-copy-link" type="button" disabled>Copy Link</button>
+          <label class="lan-toggle">
+            <input id="allow-lan" type="checkbox" />
+            <span>Allow LAN access</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-brand">
+            <img src="assets/logo.svg" alt="M3U Studio logo" class="brand-logo" />
+            <div>
+              <h1>M3U Studio</h1>
+              <p>Reorder channels inside categories</p>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btn-import-side" type="button">Import Playlist</button>
+          <button class="btn btn-block" id="btn-import-url-side" type="button">Import from URL</button>
+          <button class="btn btn-block" id="btn-refresh-url-side" type="button" disabled>Refresh Playlist from URL</button>
+          <button class="btn btn-block" id="btn-restore-refresh" type="button" disabled>Restore previous working version</button>
+          <button class="btn btn-block" id="btn-versions-side" type="button">Version History</button>
+
+          <div class="search-field">
+            <input id="category-search" type="search" placeholder="Search categories" autocomplete="off" />
+            <button class="icon-btn hidden" id="clear-category-search" type="button" aria-label="Clear category search">×</button>
+          </div>
+
+          <div class="sidebar-heading">
+            <span>Categories</span>
+            <span id="category-count">0</span>
+          </div>
+
+          <nav class="category-list" id="category-list" aria-label="Playlist categories"></nav>
+        </aside>
+
+        <main class="main-panel">
+          <section class="panel-header">
+            <div>
+              <h2 id="category-title">Select a category</h2>
+              <p id="category-subtitle">Import a playlist to begin reordering channels.</p>
+            </div>
+            <div class="panel-actions">
+              <div class="search-field compact">
+                <input id="channel-search" type="search" placeholder="Search channels in this category" autocomplete="off" disabled />
+                <button class="icon-btn hidden" id="clear-channel-search" type="button" aria-label="Clear channel search">×</button>
+              </div>
+              <button class="btn" id="btn-move-up" type="button" disabled>Move Up</button>
+              <button class="btn" id="btn-move-down" type="button" disabled>Move Down</button>
+              <label class="position-control">
+                <span>Position</span>
+                <input id="position-input" type="number" min="1" step="1" disabled />
+              </label>
+              <button class="btn" id="btn-move-position" type="button" disabled>Move</button>
+              <button class="btn" id="btn-clear-selection" type="button" disabled>Clear selection</button>
+            </div>
+          </section>
+
+          <div class="table-card">
+            <div class="channel-table-head">
+              <span></span>
+              <span>#</span>
+              <span>Logo</span>
+              <span>Channel</span>
+              <span>TVG ID</span>
+              <span>Category</span>
+              <span>Status</span>
+            </div>
+            <div class="channel-viewport" id="channel-viewport" tabindex="0">
+              <div class="channel-spacer" id="channel-spacer"></div>
+              <div class="channel-window" id="channel-window"></div>
+              <div class="drop-indicator" id="drop-indicator"></div>
+              <div class="empty-state" id="empty-state">
+                <h3>No playlist loaded.</h3> <p>Import your M3U or M3U8 file to get started.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="status-bar">
+            <span id="status-text">Ready. Original files are never overwritten.</span>
+            <span id="status-selection">No channel selected</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="progress-overlay">
+      <div class="progress-card">
+        <div class="spinner"></div>
+        <h3 id="progress-title">Working…</h3>
+        <p id="progress-detail">Please wait.</p>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="url-import-overlay">
+      <div class="modal" role="dialog" aria-labelledby="url-import-title">
+        <div class="modal-header">
+          <h3 id="url-import-title">Import M3U/M3U8 from URL</h3>
+          <button class="icon-btn" id="btn-close-url-import" type="button" aria-label="Close URL import">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Download a remote playlist file only. Channel streams are not opened or tested.</p>
+          <label class="url-import-label" for="url-import-input">Playlist URL</label>
+          <input id="url-import-input" class="url-import-input" type="url" placeholder="https://example.com/playlist.m3u8" autocomplete="off" spellcheck="false" />
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-confirm-url-import" type="button">Import</button>
+            <button class="btn" id="btn-cancel-url-import" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="refresh-preview-overlay">
+      <div class="modal modal-wide" role="dialog" aria-labelledby="refresh-preview-title">
+        <div class="modal-header">
+          <h3 id="refresh-preview-title">Refresh comparison</h3>
+          <button class="icon-btn" id="btn-close-refresh-preview" type="button" aria-label="Cancel refresh">×</button>
+        </div>
+        <div class="modal-body" id="refresh-preview-body"></div>
+        <div class="modal-actions">
+          <button class="btn" id="btn-cancel-refresh" type="button">Cancel Refresh</button>
+          <button class="btn btn-primary" id="btn-apply-refresh" type="button">Review and Apply Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="settings-overlay">
+      <div class="modal" role="dialog" aria-labelledby="settings-title">
+        <div class="modal-header">
+          <h3 id="settings-title">Settings</h3>
+          <button class="icon-btn" id="btn-close-settings" type="button" aria-label="Close settings">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Playlist editing stays on this computer. A remote playlist is downloaded only when you explicitly import from a URL.</p>
+          <label class="lan-toggle settings-toggle">
+            <input id="autosave-enabled" type="checkbox" checked />
+            <span>Enable Auto Save</span>
+          </label>
+          <label class="lan-toggle settings-toggle">
+            <input id="auto-version-snapshots" type="checkbox" checked />
+            <span>Enable automatic version snapshots</span>
+          </label>
+          <label class="url-import-label" for="max-versions-input">Maximum number of stored versions</label>
+          <input id="max-versions-input" class="url-import-input" type="number" min="1" max="100" step="1" value="20" />
+          <div class="modal-actions settings-session-actions">
+            <button class="btn" id="btn-save-session" type="button">Save Session Now</button>
+            <button class="btn" id="btn-restore-session" type="button">Restore Previous Session</button>
+            <button class="btn" id="btn-clear-session" type="button">Clear Saved Session</button>
+            <button class="btn" id="btn-manual-version" type="button">Create Manual Version</button>
+            <button class="btn" id="btn-restore-previous-version" type="button">Restore Previous Version</button>
+          </div>
+          <ul>
+            <li>Channels can only be reordered inside their existing categories.</li>
+            <li>Remote channel logos are not loaded.</li>
+            <li>Stream connectivity is never checked.</li>
+            <li>URL import downloads the playlist file only. It does not open individual streams.</li>
+            <li>Refresh Playlist from URL re-downloads the original provider playlist and keeps custom in-category order.</li>
+            <li>The original imported file is never overwritten.</li>
+            <li>The local playlist server stays on 127.0.0.1 unless you explicitly authorize LAN access.</li>
+            <li>Provider stream URLs are served exactly as imported.</li>
+            <li>Auto Save stores the editor working state locally and never overwrites the original playlist.</li>
+            <li>Version History stores encrypted local snapshots. The latest version is never deleted automatically.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="versions-overlay">
+      <div class="modal modal-wide" role="dialog" aria-labelledby="versions-title">
+        <div class="modal-header">
+          <h3 id="versions-title">Version History</h3>
+          <button class="icon-btn" id="btn-close-versions" type="button" aria-label="Close version history">×</button>
+        </div>
+        <div class="modal-body">
+          <p>Versions stay on this computer. Provider credentials are never stored in version notes.</p>
+          <div class="version-toolbar">
+            <button class="btn btn-primary" id="btn-create-version" type="button">Create Manual Version</button>
+            <button class="btn" id="btn-create-backup" type="button">Create Backup</button>
+            <button class="btn" id="btn-compare-versions" type="button">Compare Versions</button>
+          </div>
+          <div class="version-compare-pickers">
+            <label>Compare
+              <select id="compare-left"></select>
+            </label>
+            <label>with
+              <select id="compare-right"></select>
+            </label>
+          </div>
+          <div id="version-list" class="version-list"></div>
+          <div id="version-detail" class="version-detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="version-note-overlay">
+      <div class="modal" role="dialog" aria-labelledby="version-note-title">
+        <div class="modal-header">
+          <h3 id="version-note-title">Version note</h3>
+          <button class="icon-btn" id="btn-close-version-note" type="button" aria-label="Close version note">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="url-import-label" for="version-note-input">Description</label>
+          <input id="version-note-input" class="url-import-input" type="text" maxlength="240" autocomplete="off" />
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-confirm-version-note" type="button">Save</button>
+            <button class="btn" id="btn-cancel-version-note" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="confirm-overlay">
+      <div class="modal" role="dialog" aria-labelledby="confirm-title">
+        <div class="modal-header">
+          <h3 id="confirm-title">Confirm</h3>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message"></p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-confirm-yes" type="button">Confirm</button>
+            <button class="btn" id="btn-confirm-no" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="report-overlay">
+      <div class="modal" role="dialog" aria-labelledby="report-title">
+        <div class="modal-header">
+          <h3 id="report-title">Export validation</h3>
+          <button class="icon-btn" id="btn-close-report" type="button" aria-label="Close report">×</button>
+        </div>
+        <div class="modal-body" id="report-body"></div>
+      </div>
+    </div>
+
+    <script src="js/parser.js"></script>
+    <script src="js/exporter.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/category-manager.js"></script>
+    <script src="js/channel-manager.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/refresh.js"></script>
+    <script src="js/versions.js"></script>
+    <script src="js/clear-playlist.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/drag-drop.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

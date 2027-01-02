@@ -1,0 +1,14 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="tirana.al" group-title="EU | ALBANIA",Televizioni Shqiptar ëç
+http://example.invalid/al/tvsh
+#EXTINF:-1 tvg-id="emoji.news" group-title="NEWS 📺",News 🌍 Live
+http://example.invalid/news/live
+#EXTINF:-1 tvg-id="dup.one" group-title="DUPLICATES",Same Name
+http://example.invalid/dup/1
+#EXTINF:-1 tvg-id="dup.two" group-title="DUPLICATES",Same Name
+http://example.invalid/dup/2
+#EXTINF:-1 tvg-id="unknown.meta" custom-flag="keep-me" catchup="append" group-title="META",Unknown Attrs
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+http://example.invalid/meta/1
+#EXTINF:-1 tvg-id="nogroup",No Group Channel
+http://example.invalid/nogroup/1

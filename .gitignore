@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Build output, caches and binaries
+dist/
+out/
+release/
+.cache/
+*.exe
+*.msi
+*.blockmap
+*.asar
+
+# Playlists: only the synthetic test fixtures are tracked
+*.m3u
+*.m3u8
+*.M3U
+*.M3U8
+!tests/fixtures/sample-multicategory.m3u
+!tests/fixtures/sample-unicode.m3u8
+
+# User data, autosave sessions, versions and backups
+userData/
+session/
+served/
+versions/
+backups/
+*.enc
+*.bak
+*.tmp
+session.lock
+prefs.json
+data-key.bin
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
+credentials.json
+
+# Logs and crash reports
+logs/
+*.log
+*.dmp
+Crashpad/
+crash-reports/
+
+# Editor and OS files
+.vscode/
+.idea/
+.cursor/
+.DS_Store
+Thumbs.db
+desktop.ini

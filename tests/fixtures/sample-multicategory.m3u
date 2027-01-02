@@ -1,0 +1,16 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="rtk1" tvg-name="RTK 1" tvg-logo="http://logo.invalid/rtk1.png" group-title="EU | ALBANIA",RTK 1
+#EXTVLCOPT:http-user-agent=TestAgent
+http://example.invalid/live/rtk1
+#EXTINF:-1 tvg-id="klankosova" tvg-logo="http://logo.invalid/klankosova.png" group-title="EU | ALBANIA",Klan Kosova
+http://example.invalid/live/klankosova
+#EXTINF:-1 tvg-id="topchannel" group-title="EU | ALBANIA",Top Channel
+http://example.invalid/live/topchannel
+#EXTINF:-1 tvg-id="klantv" group-title="EU | ALBANIA",Klan TV
+http://example.invalid/live/klantv
+#EXTINF:-1 tvg-id="supersport1" group-title="EU | ALB SPORTS",SuperSport 1
+http://example.invalid/live/supersport1
+#EXTINF:-1 tvg-id="supersport2" group-title="EU | ALB SPORTS",SuperSport 2
+http://example.invalid/live/supersport2
+#EXTINF:-1 tvg-id="france24" group-title="EU | FRANCE",France 24
+http://example.invalid/live/france24
